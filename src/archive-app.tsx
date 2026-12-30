@@ -134,7 +134,12 @@ export function ArchiveAppView() {
 	const fetchAction = useAction();
 	const bulkAction = useAction();
 	const limitAction = useAction();
+	const { run: runFetch } = fetchAction;
+	const { run: runBulk, pending: bulkPending } = bulkAction;
+	const { run: runLimit } = limitAction;
 	const mountedRef = useRef(true);
+	const tRef = useRef(t);
+	tRef.current = t;
 
 	const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
 	const [query, setQuery] = useState("");
@@ -185,16 +190,16 @@ export function ArchiveAppView() {
 			const clamped = clampRailArchivePreviewLimit(raw);
 			setRailLimitDraft(String(clamped));
 			mirrorRailArchivePreviewLimit(clamped);
-			void limitAction.run((ctx) => setRailLimit(clamped, ctx));
+			void runLimit((ctx) => setRailLimit(clamped, ctx));
 		},
-		[limitAction, setRailLimit],
+		[runLimit, setRailLimit],
 	);
 
 	const loadSnapshot = useCallback(
 		async (forceRefresh: boolean) => {
 			setLoadState((prev) => (prev.status === "ready" ? { ...prev, refreshing: true } : { status: "loading" }));
 			try {
-				const result = await fetchAction.run((ctx) =>
+				const result = await runFetch((ctx) =>
 					host.root(async (root) => {
 						const service = await root.get(ArchiveService, {});
 						return await service.list({ forceRefresh }, root);
@@ -207,20 +212,20 @@ export function ArchiveAppView() {
 					setLoadState((prev) =>
 						prev.status === "ready"
 							? { ...prev, refreshing: false }
-							: { status: "error", message: result.error || t("loadFailed") },
+							: { status: "error", message: result.error || tRef.current("loadFailed") },
 					);
 				} else {
 					setLoadState((prev) => (prev.status === "ready" ? { ...prev, refreshing: false } : prev));
 				}
 			} catch (err) {
 				if (!mountedRef.current) return;
-				const msg = err instanceof Error ? err.message : t("loadFailed");
+				const msg = err instanceof Error ? err.message : tRef.current("loadFailed");
 				setLoadState((prev) =>
 					prev.status === "ready" ? { ...prev, refreshing: false } : { status: "error", message: msg },
 				);
 			}
 		},
-		[fetchAction, host, t],
+		[host, runFetch],
 	);
 
 	useEffect(() => {
@@ -310,7 +315,7 @@ export function ArchiveAppView() {
 			setActionError(null);
 			markBusy(item.id, true);
 			try {
-				const result = await bulkAction.run(async (ctx) => {
+				const result = await runBulk(async (ctx) => {
 					await move.archiveWorkspace({ workspace: item.id as WorkspaceId, archived: false }, ctx);
 				});
 				if (!mountedRef.current) return;
@@ -328,7 +333,7 @@ export function ArchiveAppView() {
 				if (mountedRef.current) markBusy(item.id, false);
 			}
 		},
-		[bulkAction, links, loadSnapshot, markBusy, optimisticallyRemove, parentMoves],
+		[links, loadSnapshot, markBusy, optimisticallyRemove, parentMoves, runBulk],
 	);
 
 	const handleConfirmDeleteSingle = useCallback(
@@ -387,7 +392,7 @@ export function ArchiveAppView() {
 		const succeeded = new Set<string>();
 		let failed = 0;
 
-		await bulkAction.run(async (ctx) => {
+		await runBulk(async (ctx) => {
 			for (const item of selectedItems) {
 				const move = parentMoves.get(item.parentId);
 				if (!move) {
@@ -411,7 +416,7 @@ export function ArchiveAppView() {
 		if (failed > 0) {
 			setActionError(t("actionPartialFailure", failed));
 		}
-	}, [bulkAction, loadSnapshot, optimisticallyRemove, parentMoves, selectedItems, t]);
+	}, [loadSnapshot, optimisticallyRemove, parentMoves, runBulk, selectedItems, t]);
 
 	const handleConfirmBulkDelete = useCallback(
 		async (ctx: Context) => {
@@ -452,7 +457,8 @@ export function ArchiveAppView() {
 		setCategoryFilter("all");
 	}, []);
 
-	const nowMs = Date.now();
+	const nowMs = loadState.status === "ready" ? loadState.snapshot.generatedAt : Date.now();
+	const isRefreshing = loadState.status === "ready" && loadState.refreshing;
 	const subtitle =
 		loadState.status === "ready"
 			? isFiltered
@@ -515,15 +521,15 @@ export function ArchiveAppView() {
 						</button>
 
 						<button
-							className="anw-archive__btn"
-							disabled={loadState.status === "loading" || (loadState.status === "ready" && loadState.refreshing)}
+							aria-busy={isRefreshing}
+							className="anw-archive__btn anw-archive__btn--refresh"
+							data-spinning={isRefreshing ? "true" : "false"}
+							disabled={loadState.status === "loading" || isRefreshing}
 							onClick={() => void loadSnapshot(true)}
 							type="button"
 						>
 							<RefreshIcon />
-							<span>
-								{loadState.status === "ready" && loadState.refreshing ? t("refreshing") : t("refresh")}
-							</span>
+							<span>{t("refresh")}</span>
 						</button>
 					</div>
 				</header>
@@ -633,7 +639,7 @@ export function ArchiveAppView() {
 						<div className="anw-archive__bulk-actions">
 							<button
 								className="anw-archive__btn"
-								disabled={selectedItems.length === 0 || bulkAction.pending}
+								disabled={selectedItems.length === 0 || bulkPending}
 								onClick={() => void handleBulkRestore()}
 								type="button"
 							>
@@ -642,7 +648,7 @@ export function ArchiveAppView() {
 							</button>
 							<button
 								className="anw-archive__btn anw-archive__btn--danger"
-								disabled={selectedItems.length === 0 || bulkAction.pending}
+								disabled={selectedItems.length === 0 || bulkPending}
 								onClick={() => setPendingBulkDelete(true)}
 								type="button"
 							>
@@ -691,7 +697,7 @@ export function ArchiveAppView() {
 					<ul className="anw-archive__list" data-anw-archive-list="">
 						{visibleItems.map((item) => (
 							<ArchiveItemRow
-								busy={busyIds.has(item.id) || bulkAction.pending}
+								busy={busyIds.has(item.id) || bulkPending}
 								canManage={parentMoves.has(item.parentId)}
 								item={item}
 								key={item.id}

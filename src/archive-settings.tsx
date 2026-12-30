@@ -18,6 +18,7 @@ export function ArchivePreferencesSection(_props: PreferenceSectionProps) {
 	const [limit, setLimit] = usePreference(RailArchivePreviewLimit);
 	const [draft, setDraft] = useState(String(limit));
 	const saveAction = useAction();
+	const { run: runSave, error: saveError } = saveAction;
 
 	useEffect(() => {
 		setDraft(String(limit));
@@ -29,9 +30,9 @@ export function ArchivePreferencesSection(_props: PreferenceSectionProps) {
 			const next = clampRailArchivePreviewLimit(nextRaw);
 			setDraft(String(next));
 			mirrorRailArchivePreviewLimit(next);
-			void saveAction.run((ctx) => setLimit(next, ctx));
+			void runSave((ctx) => setLimit(next, ctx));
 		},
-		[saveAction, setLimit],
+		[runSave, setLimit],
 	);
 
 	return (
@@ -79,7 +80,7 @@ export function ArchivePreferencesSection(_props: PreferenceSectionProps) {
 				</div>
 
 				<p className="anw-archive-settings__hint">{t("railLimitZeroHint")}</p>
-				<ErrorLine text={saveAction.error} />
+				<ErrorLine text={saveError} />
 			</div>
 		</div>
 	);
