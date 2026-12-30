@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "anw.archive",
+	"version": "0.1.0",
+	"title": "Archive",
+	"description": "Browse, search, filter, sort, restore, and delete archived sessions and places across Pi Roam.",
+	"icon": "archive",
+	"requires": ["pi.preferences"]
+}
