@@ -809,6 +809,50 @@
 	}
 }
 
+@media (max-width: 720px), (pointer: coarse) {
+	.anw-archive__search-input {
+		font-size: 1rem;
+		min-height: 2.5rem;
+		padding-right: 2.5rem;
+	}
+
+	.anw-archive__search-clear {
+		width: 2rem;
+		height: 2rem;
+	}
+
+	.anw-archive__limit-input,
+	.anw-archive-settings__number,
+	.anw-archive__select {
+		font-size: 1rem;
+		min-height: 2.25rem;
+	}
+
+	.anw-archive__btn,
+	.anw-archive__sort-pill {
+		min-height: 2.25rem;
+	}
+
+	.anw-archive__segmented {
+		max-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.anw-archive__segmented::-webkit-scrollbar {
+		display: none;
+	}
+
+	.anw-archive__seg-btn {
+		min-height: 2rem;
+	}
+
+	.anw-archive__checkbox {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+}
+
 @media (max-width: 720px) {
 	.anw-archive {
 		padding: var(--semantic-dimension-space-padding-medium, 1rem)
