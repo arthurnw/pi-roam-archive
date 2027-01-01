@@ -6,6 +6,12 @@
 	--archive-seg-active-shadow:
 		0 0 0 1px color-mix(in srgb, var(--semantic-color-text-primary, #1b1b18) 7%, transparent), 0 1px 2px
 		color-mix(in srgb, var(--semantic-color-text-primary, #1b1b18) 6%, transparent);
+
+	/* Soft tonal buttons */
+	--archive-btn-tonal-bg: color-mix(in srgb, var(--semantic-color-text-primary, #1b1b18) 5.5%, transparent);
+	--archive-btn-tonal-hover: color-mix(in srgb, var(--semantic-color-text-primary, #1b1b18) 9.5%, transparent);
+	--archive-btn-tonal-sheen: none;
+	--archive-btn-danger-hover: rgba(220, 38, 38, 0.1);
 }
 
 :root[data-color-scheme="dark"] {
@@ -13,6 +19,11 @@
 	--archive-seg-active-bg: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 12%, transparent);
 	--archive-seg-active-shadow: inset 0 0.5px 0
 		color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 14%, transparent);
+	--archive-btn-tonal-bg: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 7.5%, transparent);
+	--archive-btn-tonal-hover: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 12.5%, transparent);
+	--archive-btn-tonal-sheen: inset 0 0.5px 0
+		color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 11%, transparent);
+	--archive-btn-danger-hover: rgba(248, 113, 113, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +32,11 @@
 		--archive-seg-active-bg: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 12%, transparent);
 		--archive-seg-active-shadow: inset 0 0.5px 0
 			color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 14%, transparent);
+		--archive-btn-tonal-bg: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 7.5%, transparent);
+		--archive-btn-tonal-hover: color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 12.5%, transparent);
+		--archive-btn-tonal-sheen: inset 0 0.5px 0
+			color-mix(in srgb, var(--semantic-color-text-primary, #f4f4f1) 11%, transparent);
+		--archive-btn-danger-hover: rgba(248, 113, 113, 0.16);
 	}
 }
 
@@ -140,18 +156,19 @@
 	gap: 0.3125rem;
 	padding: 0.3125rem 0.625rem;
 	border-radius: var(--archive-radius-sm);
-	border: 1px solid var(--archive-line);
-	background: transparent;
+	border: none;
+	background: var(--archive-btn-tonal-bg);
+	box-shadow: var(--archive-btn-tonal-sheen);
 	color: var(--archive-text);
 	font: var(--semantic-typography-ui-secondary);
-	font-weight: 400;
+	font-weight: 500;
 	cursor: pointer;
 	white-space: nowrap;
 	transition:
-		background var(--archive-ease),
-		border-color var(--archive-ease),
+		background-color var(--archive-ease),
 		color var(--archive-ease),
-		opacity var(--archive-ease);
+		opacity var(--archive-ease),
+		transform var(--archive-ease);
 }
 
 .anw-archive__btn > svg {
@@ -162,11 +179,11 @@
 }
 
 .anw-archive__btn:hover:not(:disabled) {
-	background: var(--archive-hover);
+	background: var(--archive-btn-tonal-hover);
 }
 
 .anw-archive__btn:active:not(:disabled) {
-	background: var(--archive-active);
+	transform: scale(0.98);
 }
 
 .anw-archive__btn:focus-visible {
@@ -175,8 +192,9 @@
 }
 
 .anw-archive__btn[data-active="true"] {
+	border: none;
 	background: color-mix(in srgb, var(--archive-accent) 12%, transparent);
-	border-color: color-mix(in srgb, var(--archive-accent) 32%, transparent);
+	box-shadow: none;
 	color: var(--archive-text);
 }
 
@@ -185,26 +203,35 @@
 }
 
 .anw-archive__btn--subtle {
-	border-color: transparent;
+	border: none;
 	background: transparent;
+	box-shadow: none;
+}
+
+.anw-archive__btn--subtle:hover:not(:disabled) {
+	background: var(--archive-btn-tonal-bg);
 }
 
 .anw-archive__btn--danger {
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	color: var(--archive-danger);
-	border-color: color-mix(in srgb, var(--archive-danger-border) 32%, transparent);
 }
 
 .anw-archive__btn--danger > svg {
 	color: var(--archive-danger);
 }
 
-.anw-archive__btn--danger:hover:not(:disabled) {
-	background: var(--archive-danger-hover);
+.anw-archive__btn--danger:hover:not(:disabled),
+.anw-archive__btn--danger:focus-visible {
+	background: var(--archive-btn-danger-hover);
+	color: var(--archive-danger);
 }
 
 .anw-archive__btn:disabled {
-	opacity: 0.45;
-	cursor: not-allowed;
+	opacity: 0.4;
+	cursor: default;
 }
 
 .anw-archive__btn--refresh[data-spinning="true"] > svg {
@@ -286,7 +313,7 @@
 	position: absolute;
 	right: 0.3125rem;
 	appearance: none;
-	border: 0;
+	border: none;
 	background: transparent;
 	color: var(--archive-icon-muted);
 	display: inline-flex;
@@ -297,13 +324,18 @@
 	border-radius: var(--archive-radius-sm);
 	cursor: pointer;
 	transition:
-		background var(--archive-ease),
-		color var(--archive-ease);
+		background-color var(--archive-ease),
+		color var(--archive-ease),
+		transform var(--archive-ease);
 }
 
 .anw-archive__search-clear:hover {
 	color: var(--archive-text);
-	background: var(--archive-hover);
+	background: var(--archive-btn-tonal-bg);
+}
+
+.anw-archive__search-clear:active {
+	transform: scale(0.98);
 }
 
 .anw-archive__search-clear:focus-visible {
@@ -668,17 +700,18 @@
 	gap: 0.25rem;
 	padding: 0.25rem 0.5rem;
 	border-radius: var(--archive-radius-sm);
-	border: 0;
+	border: none;
 	background: transparent;
 	color: var(--archive-muted);
 	font: var(--semantic-typography-ui-secondary);
-	font-weight: 400;
+	font-weight: 500;
 	cursor: pointer;
 	white-space: nowrap;
 	transition:
-		background var(--archive-ease),
+		background-color var(--archive-ease),
 		color var(--archive-ease),
-		opacity var(--archive-ease);
+		opacity var(--archive-ease),
+		transform var(--archive-ease);
 }
 
 .anw-archive__row-btn > svg {
@@ -693,8 +726,12 @@
 }
 
 .anw-archive__row-btn:hover:not(:disabled) {
-	background: var(--archive-active);
+	background: var(--archive-btn-tonal-bg);
 	color: var(--archive-text);
+}
+
+.anw-archive__row-btn:active:not(:disabled) {
+	transform: scale(0.98);
 }
 
 .anw-archive__row-btn:focus-visible {
@@ -709,31 +746,35 @@
 
 .anw-archive__row:hover .anw-archive__row-btn--primary,
 .anw-archive__row:focus-within .anw-archive__row-btn--primary {
-	background: var(--archive-hover);
+	background: var(--archive-btn-tonal-bg);
+	box-shadow: var(--archive-btn-tonal-sheen);
 	color: var(--archive-text);
 }
 
 .anw-archive__row-btn--primary:hover:not(:disabled) {
-	background: var(--archive-active);
+	background: var(--archive-btn-tonal-hover);
 }
 
 .anw-archive__row-btn--danger {
 	padding: 0.25rem 0.375rem;
+	background: transparent;
+	box-shadow: none;
 }
 
 .anw-archive__row:hover .anw-archive__row-btn--danger,
 .anw-archive__row:focus-within .anw-archive__row-btn--danger {
-	color: var(--archive-muted);
+	color: var(--archive-danger);
 }
 
-.anw-archive__row-btn--danger:hover:not(:disabled) {
+.anw-archive__row-btn--danger:hover:not(:disabled),
+.anw-archive__row-btn--danger:focus-visible {
 	color: var(--archive-danger);
-	background: var(--archive-danger-hover);
+	background: var(--archive-btn-danger-hover);
 }
 
 .anw-archive__row-btn:disabled {
 	opacity: 0.4;
-	cursor: not-allowed;
+	cursor: default;
 }
 
 .anw-archive__no-perm {
@@ -854,7 +895,12 @@
 	}
 
 	.anw-archive__row-btn--primary {
-		background: var(--archive-hover);
+		background: var(--archive-btn-tonal-bg);
+		box-shadow: var(--archive-btn-tonal-sheen);
+	}
+
+	.anw-archive__row-btn--danger {
+		color: var(--archive-danger);
 	}
 }
 
